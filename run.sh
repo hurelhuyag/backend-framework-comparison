@@ -299,7 +299,8 @@ for i in "${!NAMES[@]}"; do
     url="http://127.0.0.1:${hostport}${bpath}"
     log="$LOGDIR/$name"
     pgid=""
-    if [ -n "$ONLY" ] && ! grep -qw "$name" <<<"$ONLY"; then continue; fi
+    # Whole names only: grep -w would let "laravel-go" select "go" as well.
+    if [ -n "$ONLY" ] && [[ " $ONLY " != *" $name "* ]]; then continue; fi
     echo "=== $name (${STACKS[$i]}) ==="
 
     # ---- build -------------------------------------------------------------
@@ -360,6 +361,7 @@ for i in "${!NAMES[@]}"; do
         docker run -d --name "bfc-$name" \
             --cpus="$CPUS" --cpuset-cpus="$SERVER_CPUS" \
             --memory="$MEMORY" --memory-swap="$MEMORY" \
+            --ulimit nofile=65535:65535 \
             --network host -e PORT="$hostport" \
             "bfc-$name:bench" >"$log.cid" 2>"$log.server.log" || {
                 SKIPPED[$name]="docker run failed: $(tr -d '\n' <"$log.server.log" | cut -c1-90)"
