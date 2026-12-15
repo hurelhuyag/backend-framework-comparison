@@ -5,6 +5,8 @@ demo.sqlite-wal
 
 # per-demo build output
 demo-go/myapp
+demo-laravel-go/laravel-go
+demo-laravel-rust/target/
 demo-nodejs/.next/
 demo-nodejs/node_modules/
 demo-hibernate-sqlite/target/
