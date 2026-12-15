@@ -37,7 +37,7 @@ func Show(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	content, err := model.Query[models.Content]().With(models.CategoryChain).FromRoute(r, "content")
+	content, err := model.Query[models.Content]().FromRoute(r, "content")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -48,6 +48,11 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	if err := model.Update(r, &content, db.Values{"content": form.Content}); err != nil {
+		return web.Fail(err)
+	}
+
+	// The category chain is loaded only once the update has succeeded.
+	if err := model.Load(r, &content, models.CategoryChain); err != nil {
 		return web.Fail(err)
 	}
 
