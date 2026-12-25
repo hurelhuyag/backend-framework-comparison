@@ -140,11 +140,10 @@ Rules for the tests:
 
 These come from the 2026-10-06 run. Fix them the allowed way and re-run.
 
-- **Rust is capped by the open-file limit.**
-  - Docker containers start with a soft `nofile` limit of 1024. Other runtimes raise it
-    themselves; the Rust binary does not.
-  - Result: `Too many open files` at c≥1000.
-  - Fix in `run.sh` for every container: `--ulimit nofile=65535:65535`.
+- **Rust's published numbers predate the open-file fix.**
+  - Containers used to start with a soft `nofile` limit of 1024, which gave `Too many open files` at
+    c≥1000. `run.sh` now passes `--ulimit nofile=65535:65535` to every container.
+  - The published table needs a full re-run to show it.
 - **Java and GraalVM writes fail with `SQLITE_BUSY`.**
   - The update reads and then writes inside one transaction, which SQLite rejects when another
     writer gets in between.
@@ -154,7 +153,7 @@ These come from the 2026-10-06 run. Fix them the allowed way and re-run.
     request gets page 1 with size 20.
   - The benchmark URL only uses `size`, so the numbers are unaffected.
 - **Most PUT responses leave out the category.**
-  - Every demo except Python returns `category` as `null`, or omits the key, in the PUT response,
+  - Every demo except Python, Laravel Go and Laravel Rust returns `category` as `null`, or omits the key, in the PUT response,
     while GET includes it.
 - **Java lists newest first with 0-based pages.**
   - Every other demo lists oldest first with 1-based pages.
